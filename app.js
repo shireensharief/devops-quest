@@ -9,7 +9,10 @@ const say = t => { $('#live').textContent = t; };
 /* saved progress: only facts are stored, rank and totals are worked out */
 const KEY = 'linux-quest-v1'; let save = { stars: {}, known: {}, best: 0, open: false };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } if (window.LQ.onSave) window.LQ.onSave(save); };
+/* account.js (Sign in with Google) reads and replaces the progress through these */
+window.LQ.getSave = () => save;
+window.LQ.replaceSave = next => { save = { stars: {}, known: {}, best: 0, open: false, ...next }; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } subj = null; route(); };
 const doneCount = () => LEVELS.filter(l => save.stars[l.id]).length;
 const nextLevel = () => LEVELS.find(l => !save.stars[l.id]);
 const unlocked = i => save.open || LEVELS[i].first || !!save.stars[LEVELS[i].id] || !!save.stars[LEVELS[i - 1].id];

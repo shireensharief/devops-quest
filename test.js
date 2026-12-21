@@ -1,5 +1,5 @@
 // Plays every mission with its own answer. Run: node test.js
-require('./shell.js'); require('./advshell.js'); require('./advshell2.js'); require('./advshell3.js'); require('./advshell4.js'); require('./advshell5.js'); require('./levels.js'); require('./levels2.js'); require('./levels2b.js'); require('./levels_arch.js'); require('./levels4.js'); require('./levels5.js'); require('./levels6.js'); require('./levels3.js'); require('./subjects.js');
+require('./shell.js'); require('./advshell.js'); require('./advshell2.js'); require('./advshell3.js'); require('./advshell4.js'); require('./advshell5.js'); require('./levels.js'); require('./levels2.js'); require('./levels2b.js'); require('./levels_arch.js'); require('./levels4.js'); require('./levels5.js'); require('./levels6.js'); require('./levels3.js'); require('./subjects.js'); require('./sync.js');
 const { Vim, Shell, LEVELS, QUESTIONS, RUSH } = globalThis.LQ; let bad = 0, n = 0;
 const ids = new Set();
 // text goes into nano, { keys } are pressed in vim
@@ -31,4 +31,9 @@ for (const [want, ...a] of [[true, 'full', 2, 'sudo sh -c "> /var/log/shop/debug
   [false, 'suid', 2, 'sudo chmod 4755 /usr/local/bin/oldtool'], [false, 'acl', 1, 'chmod 644 budget.txt'], [false, 'accounts', 3, "echo 'maya ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/maya"], [false, 'rsync', 0, 'rsync -av site backup/'], [false, 'gateway', 3, 'sudo chmod 777 /opt/shop/app.py'], [false, 'inodes', 3, 'sudo rm -r /var/spool/mail /var/spool/shop'], [false, 'fstab', 2, 'echo x | sudo tee /etc/fstab'], [false, 'redir', 2, './report.sh 2>&1 > all.txt'], [false, 'k1', 2, 'kubectl scale deployment web --replicas=2']]) { n++; if (play(...a) !== want) { bad++; console.log('expected', want, a); } }
 const cmds = RUSH.map(r => r[1]); if (new Set(cmds).size !== cmds.length) { bad++; console.log('duplicate rush command'); }
 console.log(`${LEVELS.length} missions, ${n} checks, ${QUESTIONS.length} interview questions, ${RUSH.length} rush cards, ${bad} problems`);
+// progress from this browser and from the account join without losing anything
+{ const m = globalThis.LQ.mergeSaves({ stars: { a: 1, b: 3 }, known: { q1: 1 }, best: 4, last: 'b' }, { stars: { a: 3, c: 2 }, known: { q2: 1 }, best: 9, open: true });
+  const ok = m.stars.a === 3 && m.stars.b === 3 && m.stars.c === 2 && m.known.q1 && m.known.q2 && m.best === 9 && m.open === true && m.last === 'b';
+  if (!ok) { console.log('mergeSaves lost progress', JSON.stringify(m)); bad++; } else console.log('mergeSaves ok'); }
 process.exit(bad ? 1 : 0);
+
