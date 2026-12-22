@@ -78,7 +78,7 @@ wrap('curl', function (a, io, o) {
 });
 
 /* ---------- kernel, limits, timers, logs ---------- */
-const setK = (s, t) => { const m = /^\s*([\w.]+)\s*=\s*(\S+)\s*$/.exec(t); if (!m || !(m[1] in s.sys)) throw 'cannot stat /proc/sys/' + (m ? m[1].replace(/\./g, '/') : t) + ': No such file or directory'; s.sys[m[1]] = m[2]; return m[1] + ' = ' + m[2]; };
+const setK = (s, t) => { const m = /^\s*([\w.]+)\s*=\s*(\S(?:.*\S)?)\s*$/.exec(t); if (!m || !(m[1] in s.sys)) throw 'cannot stat /proc/sys/' + (m ? m[1].replace(/\./g, '/') : t) + ': No such file or directory'; s.sys[m[1]] = m[2]; return m[1] + ' = ' + m[2]; };
 Object.assign(C, {
   sysctl(a, io) { const o = opts(a), w = o.f.has('w') || o.r.some(x => x.includes('=')); if (o.f.has('a')) return Object.entries(this.sys).forEach(k => io.ln(k.join(' = '))); if (o.f.has('p') || o.f.has('system')) { this.needRoot(); const d = this.node('/etc/sysctl.d'), fs = o.r.length ? o.r : ['/etc/sysctl.conf', ...(o.f.has('system') && d ? Object.keys(d.c).map(k => '/etc/sysctl.d/' + k) : [])]; for (const f of fs) if (this.node(f)) lines(this.read(f)).filter(l => l.trim() && l[0] !== '#').forEach(l => io.ln(setK(this, l))); return; } if (!o.r.length) throw 'use: sysctl vm.swappiness'; if (w) { this.needRoot('permission denied on key'); o.r.forEach(x => io.ln(setK(this, x))); } else o.r.forEach(k => { if (!(k in this.sys)) throw 'cannot stat /proc/sys/' + k.replace(/\./g, '/') + ': No such file or directory'; io.ln((o.f.has('n') ? '' : k + ' = ') + this.sys[k]); }); },
   lsmod(a, io) { table(io, [['Module', 'Size'], ...this.mods.map(m => [m, 40960 + m.length * 4096])]); },

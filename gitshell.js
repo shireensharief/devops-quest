@@ -11,9 +11,9 @@ const who = k => k.a || 'You <you@iceberg>', nameOf = k => who(k).split(' <')[0]
 const cfg = (s, k) => { const c = s.gitcfg || {}, q = Object.keys(c).find(x => x.toLowerCase() === k.toLowerCase()); return q ? c[q] : ''; };
 const me = s => cfg(s, 'user.name') ? cfg(s, 'user.name') + ' <' + (cfg(s, 'user.email') || 'you@iceberg') + '>' : '';
 const relp = (s, r, p) => { const q = s.abs(p); return q === r.dir ? '' : q.slice(r.dir.length + 1); };
-const disk = (s, r) => { const o = {}, n = s.node(r.dir); if (n) s.walk('', n, (p, x) => { if (x.t === 'f' && !p.startsWith('/.git/')) o[p.slice(1)] = x.x; }); return o; };
+const disk = (s, r) => { const o = {}, n = s.node(r.dir); if (n) s.walk('', n, (p, x) => { if (x.t === 'f' && !p.startsWith('/.git/')) o[p.slice(1)] = x.x; }); if (L.gitFix) L.gitFix(s, r, o); return o; };
 const dirty = (s, r) => { const w = disk(s, r); return dif(T(r, head(r)), r.idx).length > 0 || Object.keys(r.idx).some(k => w[k] !== r.idx[k]); };
-const put = (s, r, nT, oT) => { for (const k in oT) if (!(k in nT) && s.node(r.dir + '/' + k)) s.del(r.dir + '/' + k); for (const k in nT) { const f = r.dir + '/' + k, par = f.slice(0, f.lastIndexOf('/')); if (!s.node(par)) C.mkdir.call(s, ['-p', par]); if (!s.node(f) || s.node(f).x !== nT[k]) s.write(f, nT[k]); } };
+const put = (s, r, nT, oT) => { const gl = x => L.isGL && L.isGL(x); for (const k in oT) if (!(k in nT) && !gl(oT[k]) && s.node(r.dir + '/' + k)) s.del(r.dir + '/' + k); for (const k in nT) { if (gl(nT[k])) continue; const f = r.dir + '/' + k, par = f.slice(0, f.lastIndexOf('/')); if (!s.node(par)) C.mkdir.call(s, ['-p', par]); if (!s.node(f) || s.node(f).x !== nT[k]) s.write(f, nT[k]); } };
 const mk = (r, msg, t, p, x) => { const id = hex(7); r.obj[id] = { id, msg, t: { ...t }, p: [...new Set(p.filter(Boolean))], n: ++r.n, ...x }; return id; };
 const go = (s, r, id, why) => { const old = r.idx; if (r.det) r.det = id; else r.br[r.head] = id; put(s, r, T(r, id), old); r.idx = { ...T(r, id) }; r.log.unshift([id, why]); };
 const glob = g => new RegExp('(^|/)' + g.replace(/\/$/, '').replace(/[.+^$()|[\]\\{}]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]') + '(/|$)');

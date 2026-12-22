@@ -28,13 +28,40 @@ function map() {
   main.innerHTML = `<div class="sea"><div class="hero"><div><h1>${!nx0 ? 'All missions completed' : doneCount() ? 'Continue learning' : 'Learn DevOps by practice'}</h1><p>${!nx0 ? 'Replay any mission for more stars, then drill the interview questions.' : nx ? 'Next in ' + e(S.name) + ': ' + e(nx.name) + (/[?!]$/.test(nx.name) ? '' : '.') : 'You finished ' + e(S.name) + '. Next subject: ' + e(after.name) + '.'}${doneCount() ? '' : ' Learn the subjects in order, each from basics to advanced. Everything is a simulation, so there is nothing to install and nothing you can break.'}</p></div>${nx ? `<a class="btn go" href="#play/${nx.id}">${doneCount() ? 'Continue' : 'Start the first mission'}</a>` : after ? `<button class="btn go" id="nextsub">Go to ${e(after.name)}</button>` : '<a class="btn go" href="#interview">Practise interview questions</a>'}</div>
   <nav class="subjects" aria-label="Subjects"><ol>${SUBJECTS.map((s, i) => `<li><button class="subject" data-s="${i}" aria-pressed="${i === subj}"><em>${i + 1}</em><b>${e(s.name)}</b><span>${got(s)} of ${s.levels.length}</span><span class="track" aria-hidden="true"><i style="width:${got(s) / s.levels.length * 100}%"></i></span></button></li>`).join('')}</ol></nav>
   <h2 class="part">${e(S.name)}<span>${e(S.about)}</span></h2>
-  ${LV.map(v => `<h3 class="lvl">${v}</h3>` + S.zones.filter(z => z.lvl === v).map((z, zi) => `<section class="zone ${zi % 2 ? 'alt' : ''}"><div><h2>${e(z.name)}</h2><p>${e(z.about)}</p><p class="count">${z.levels.filter(l => save.stars[l.id]).length} of ${z.levels.length} done</p></div><ol class="floes">${z.levels.map(l => { const s = save.stars[l.id], ok = unlocked(idx[l.id]); return `<li>${nx && nx.id === l.id ? '<svg class="here" aria-hidden="true"><use href="#pip"/></svg>' : ''}<button class="floe ${l.boss ? 'boss' : ''}" data-go="${l.id}" ${ok ? '' : 'disabled'}>${e(l.name)}<span class="stars" ${s ? `aria-label="${s} of 3 stars"` : ''}>${s ? stars(s) : ''}</span></button></li>`; }).join('')}</ol></section>`).join('')).join('')}
+  ${LV.map(v => `<h3 class="lvl">${v}</h3>` + S.zones.filter(z => z.lvl === v).map((z, zi) => `<section class="zone ${zi % 2 ? 'alt' : ''}"><div><h2>${e(z.name)}</h2><p>${e(z.about)}</p><p class="count">${z.levels.filter(l => save.stars[l.id]).length} of ${z.levels.length} done</p></div><ol class="floes">${z.levels.map(l => { const s = save.stars[l.id], ok = unlocked(idx[l.id]); return `<li>${nx && nx.id === l.id ? `<svg class="here${S.id === 'linux' || S.id === 'final' ? '' : ' big'}" aria-hidden="true"><use href="#${S.id === 'linux' ? 'pip' : 'm-' + S.id}"/></svg>` : ''}<button class="floe ${l.boss ? 'boss' : ''}" data-go="${l.id}" ${ok ? '' : 'disabled'}>${e(l.name)}<span class="stars" ${s ? `aria-label="${s} of 3 stars"` : ''}>${s ? stars(s) : ''}</span></button></li>`; }).join('')}</ol></section>`).join('')).join('')}
+  ${projCard(S)}
   <div class="mapfoot"><button class="link" id="open">${save.open ? 'Lock missions again' : 'Unlock every mission'}</button></div></div>`;
   { const o = $('.subjects ol'), b = $(`[data-s="${subj}"]`); o.scrollLeft = b.offsetLeft - o.offsetLeft - 60; }
   const pick = i => { subj = i; map(); const b = $(`[data-s="${i}"]`); if (b) b.focus({ preventScroll: true }); };
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = 'play/' + b.dataset.go; });
   main.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(+b.dataset.s)); if ($('#nextsub')) $('#nextsub').onclick = () => pick(SUBJECTS.indexOf(after));
   $('#open').onclick = () => { save.open = !save.open; store(); map(); };
+}
+
+/* ---------- real hands-on project at the end of every subject ---------- */
+const projTicks = id => { const P = window.LQ.PROJECTS[id]; return P ? P.steps.filter((_, i) => (save.proj || {})[id + ':' + i]).length : 0; };
+function projCard(S) {
+  const P = window.LQ.PROJECTS && window.LQ.PROJECTS[S.id]; if (!P) return '';
+  const d = projTicks(S.id), n = P.steps.length;
+  return `<section class="zone projz"><div><h2>Real hands-on project</h2><p>Not a simulation: do it on your own laptop or cloud account, after the missions.</p><p class="count">${d === n ? 'Finished' : d + ' of ' + n + ' steps'}</p></div><a class="projcard" href="#project/${S.id}"><span class="ptag">Project</span><b>${e(P.title)}</b><span class="pmeta">${e(P.time)} · ${e(P.cost)}</span><span class="track" aria-hidden="true"><i style="width:${d / n * 100}%"></i></span></a></section>`;
+}
+function project(id) {
+  const P = window.LQ.PROJECTS[id], i = SUBJECTS.findIndex(s => s.id === id); if (!P || i < 0) return map();
+  const S = SUBJECTS[i], ticks = save.proj = save.proj || {}, n = P.steps.length;
+  const draw = () => { const d = projTicks(id); $('#pcount').textContent = d === n ? 'All ' + n + ' steps done. Add it to your CV and GitHub.' : d + ' of ' + n + ' steps done'; $('#ptrack').style.width = d / n * 100 + '%'; };
+  main.innerHTML = `<div class="page proj"><p class="crumb"><a href="#map" id="pback">${e(S.name)}</a> · Real hands-on project</p><h1>${e(P.title)}</h1>
+  <p>Everything before this was a simulation. Now do it for real: this is what you show and talk about in an interview.</p>
+  <dl class="pfacts"><div><dt>Time</dt><dd>${e(P.time)}</dd></div><div><dt>Cost</dt><dd>${e(P.cost)}</dd></div><div><dt>You need</dt><dd>${fmt(P.needs)}</dd></div></dl>
+  <p class="pprog"><span id="pcount"></span><span class="track" aria-hidden="true"><i id="ptrack"></i></span></p>
+  <h2>Steps</h2><ol class="psteps">${P.steps.map(([t, x], k) => `<li><label><input type="checkbox" data-k="${k}" ${ticks[id + ':' + k] ? 'checked' : ''}><span><b>${e(t)}</b>${fmt(x)}</span></label></li>`).join('')}</ol>
+  <h2>Done when</h2><ul class="pdone">${P.done.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
+  <h2>How to talk about it</h2><blockquote>${fmt(P.talk)}</blockquote><p class="note">Say it is your own lab project. Interviewers respect that, and they will ask what broke and how you fixed it, so keep notes as you go.</p>
+  <h2>Clean up</h2><p>${fmt(P.clean)}</p>
+  <div class="row"><a class="btn line" href="#map" id="pback2">Back to ${e(S.name)}</a>${SUBJECTS[i + 1] ? `<button class="btn go" id="pnext">Next subject: ${e(SUBJECTS[i + 1].name)}</button>` : ''}</div></div>`;
+  main.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { const k = id + ':' + c.dataset.k; if (c.checked) ticks[k] = 1; else delete ticks[k]; store(); draw(); });
+  ['#pback', '#pback2'].forEach(q => $(q).onclick = () => { subj = i; });
+  if ($('#pnext')) $('#pnext').onclick = () => { subj = i + 1; location.hash = 'map'; };
+  draw();
 }
 
 /* ---------- roadmap flow chart ---------- */
@@ -44,8 +71,8 @@ function roadmap() {
     return `<li class="fnode ${S && d === S.levels.length ? 'fin' : ''}"><h3>${e(n.name)}</h3><span class="depth ${cls[n.depth] || ''}">${n.depth}</span><p class="fh">Be able to solve</p><ul>${n.solve.map(x => `<li>${e(x)}</li>`).join('')}</ul>${n.b ? `<details><summary>All topics</summary><dl>${[n.b, n.i, n.a].map((t, k) => `<dt>${LV[k]}</dt><dd>${e(t)}</dd>`).join('')}</dl></details>` : ''}<div class="ffoot">${S ? `<button class="link" data-sub="${i}">Open ${S.levels.length > 1 ? 'missions' : 'mission'}</button><span>${d} of ${S.levels.length} done</span>` : n.go ? `<a class="link" href="#${n.go}">Open practice</a>` : n.plain ? '<span>On your own</span>' : '<span>Not in the game yet</span>'}</div></li>`; };
   main.innerHTML = `<div class="road"><h1>Roadmap to a DevOps or SRE job</h1><p class="lead">For about 3 years of experience and a goal of 10 to 12 LPA. At every diamond, be honest with yourself before you go on.</p>
   <p class="key"><span class="depth deep">Go deep</span> they ask until you stop knowing <span class="depth well">Know it well</span> explain it and fix usual problems <span class="depth">Enough to explain</span> the idea and the trade-offs</p>
-  <div class="flow"><div class="pill">Start: 3 years of experience</div>${ROADMAP.map((p, i) => `<div class="down" aria-hidden="true"></div><section class="phase"><div class="phead"><h2>${i + 1}. ${e(p.name)}</h2><p>${e(p.why)}</p></div><ol class="fnodes">${p.nodes.map(node).join('')}</ol></section><div class="down" aria-hidden="true"></div><div class="gate3"><p><b>Check</b>${e(p.gate)}</p><div class="dia"><span>Ready?</span></div><p class="no"><b>No</b>${e(p.no)}</p></div><div class="down yes"><span>Yes</span></div>`).join('')}
-  <section class="phase rounds"><div class="phead"><h2>The interviews</h2><p>Every company is different, but this order is common.</p></div><ol class="fnodes">${ROUNDS.map(r => `<li class="fnode"><h3>${e(r[0])}</h3><p>${e(r[1])}</p></li>`).join('')}</ol></section><div class="down" aria-hidden="true"></div><div class="pill end"><svg aria-hidden="true"><use href="#pip"/></svg>Offer: DevOps or SRE engineer</div></div></div>`;
+  <div class="flow"><div class="pill">Start: 3 years of experience</div>${ROADMAP.map((p, i) => `<div class="arrowdown" aria-hidden="true"></div><section class="phase"><div class="phead"><h2>${i + 1}. ${e(p.name)}</h2><p>${e(p.why)}</p></div><ol class="fnodes">${p.nodes.map(node).join('')}</ol></section><div class="arrowdown" aria-hidden="true"></div><div class="gate3"><p><b>Check</b>${e(p.gate)}</p><div class="dia"><span>Ready?</span></div><p class="no"><b>No</b>${e(p.no)}</p></div><div class="arrowdown yes"><span>Yes</span></div>`).join('')}
+  <section class="phase rounds"><div class="phead"><h2>The interviews</h2><p>Every company is different, but this order is common.</p></div><ol class="fnodes">${ROUNDS.map(r => `<li class="fnode"><h3>${e(r[0])}</h3><p>${e(r[1])}</p></li>`).join('')}</ol></section><div class="arrowdown" aria-hidden="true"></div><div class="pill end"><svg aria-hidden="true"><use href="#pip"/></svg>Offer: DevOps or SRE engineer</div></div></div>`;
   main.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { subj = +b.dataset.sub; location.hash = 'map'; });
 }
 
@@ -218,8 +245,8 @@ function sheet() {
 
 function route() {
   clearInterval(timer); timer = null; document.onkeydown = null; if ($('#editor').open) $('#editor').close(); if ($('#vim').open) $('#vim').close();
-  const [p, id] = (location.hash.slice(1) || 'map').split('/'); const R = { map, roadmap, rush, interview, sheet, free, play: () => play(id) };
-  document.querySelectorAll('#nav a').forEach(a => { const on = a.hash === '#' + (p === 'play' ? 'map' : p); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const [p, id] = (location.hash.slice(1) || 'map').split('/'); const R = { map, roadmap, rush, interview, sheet, free, play: () => play(id), project: () => project(id) };
+  document.querySelectorAll('#nav a').forEach(a => { const on = a.hash === '#' + (p === 'play' || p === 'project' ? 'map' : p); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   scrollTo(0, 0); showRank(); (R[p] || map)();
 }
 addEventListener('hashchange', route); route();

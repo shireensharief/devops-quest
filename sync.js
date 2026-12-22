@@ -10,6 +10,7 @@
       ...b, ...a,
       stars,
       known: { ...(b.known || {}), ...(a.known || {}) },
+      proj: { ...(b.proj || {}), ...(a.proj || {}) },
       best: Math.max(a.best || 0, b.best || 0),
       open: !!(a.open || b.open),
       last: a.last || b.last,
