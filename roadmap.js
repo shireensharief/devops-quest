@@ -10,8 +10,8 @@ root.LQ.ROADMAP = [
       b: 'Commit, branch, merge, push, pull', i: 'Conflicts, revert and reset, stash, pull requests', a: 'Rebase, cherry-pick, reflog, bisect, hooks, branching strategies' }],
     gate: 'Somebody gives you a broken server. You find the cause in 15 minutes, and you explain each command aloud.', no: 'Repeat the Linux troubleshooting missions until you need no hints.' },
   { name: 'Cloud', why: 'Nearly every job description asks for one cloud. Know one really well.', nodes: [
-    { s: 'aws', name: 'AWS', depth: D, solve: ['A server in a private subnet has no internet', 'The load balancer returns 502 or 504', 'AccessDenied: which policy says no?', 'The bill doubled: where does it come from?', 'Keep the app alive when one zone fails'],
-      b: 'Regions, IAM, EC2, EBS, S3, RDS, costs', i: 'VPC, security groups, roles, Lambda, CloudWatch, Route 53', a: 'Auto scaling, ECS and EKS, several accounts, disaster recovery, cost saving' }],
+    { s: 'aws', name: 'AWS', depth: D, solve: ['A server in a private subnet has no internet', 'The load balancer returns 502 or 504', 'AccessDenied: which policy says no?', 'The bill doubled: where does it come from?', 'Keep the app alive when one zone fails', 'A certificate did not renew', 'Move the shop to a second region'],
+      b: 'Regions, IAM, EC2, EBS, S3, RDS, costs', i: 'VPC, security groups, roles, Lambda, CloudWatch, Route 53, KMS, CloudTrail, WAF, RDS Multi-AZ, caches', a: 'Auto scaling, ECS and EKS, Transit Gateway and VPN, Kinesis, Step Functions, AWS Backup, disaster recovery, Spot, X-Ray, cost saving' }],
     gate: 'You draw a web app on paper: two zones, load balancer, servers, database. You say what happens when each part fails.', no: 'Build the VPC mission again by hand, then draw it from memory.' },
   { name: 'Containers', why: 'The second technical round is often half Kubernetes.', nodes: [
     { s: 'docker', name: 'Docker', depth: W, solve: ['The container stops right after it starts', 'The image has 2 GB: make it small', 'The app runs, but nobody can reach the port', 'Data is gone after a restart'],
