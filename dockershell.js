@@ -7,7 +7,7 @@ const L = root.LQ, { C, Shell, F, D } = L, { opts, lines, pad, lpad } = L.kit, K
 const U = t => { throw t; }, hex = n => { let s = ''; while (s.length < n) s += Math.floor(Math.random() * 16).toString(16); return s; };
 const MBy = 1e6, GBy = 1e9, VER = '27.1.1';
 const sz = b => b >= GBy ? (b / GBy).toFixed(2).replace(/\.?0+$/, '') + 'GB' : b >= MBy ? (b / MBy).toFixed(1).replace(/\.0$/, '') + 'MB' : b >= 1e3 ? (b / 1e3).toFixed(1).replace(/\.0$/, '') + 'kB' : b + 'B';
-const mib = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + 'GiB' : (b / 1048576).toFixed(1) + 'MiB';
+const mib = b => b >= 1073741824 ? +(b / 1073741824).toPrecision(4) + 'GiB' : +(b / 1048576).toPrecision(4) + 'MiB';
 const bytes = v => { const m = /^(\d+(?:\.\d+)?)\s*([kmgb]?)/i.exec(String(v || '')); if (!m) return 0; return Math.round(+m[1] * ({ '': 1, b: 1, k: 1024, m: 1048576, g: 1073741824 })[m[2].toLowerCase()]); };
 
 /* ---------- base images ---------- */
@@ -59,6 +59,7 @@ const context = (s, dir) => { s.dkx.ctxDir = dir; const ig = ignorer(s), out = {
 const h32 = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(16); };
 
 /* ---------- the builder ---------- */
+const hubName = n => /^[\w-]+\.[\w.-]+\//.test(n) ? n : 'docker.io/library/' + n;
 const words = v => v[0] === '[' ? (() => { try { return JSON.parse(v); } catch { U('ERROR: failed to parse JSON form: ' + v); } })() : ['/bin/sh', '-c', v];
 const appFacts = (I, src) => {
   const g = /message\s*(?::=|=)\s*["'`]([^"'`]*)/.exec(src), p = /port\s*(?::=|=)\s*(\d+)/i.exec(src) || /Listen(?:AndServe)?\(\s*["'`]:(\d+)/.exec(src) || /listen\((\d+)/.exec(src), e = /environ\[["'](\w+)["']\]/.exec(src) || /process\.env\.(\w+)\s*\?\?\s*fail/.exec(src);
@@ -76,7 +77,7 @@ L.dkxBuild = function (s, dir, tag, o, io) {
     const k = m[1].toUpperCase(); let v = m[2];
     if (k === 'FROM') { const [img, , as] = v.split(/\s+/), prev = stages.find(x => x.name && x.name === img); const b = prev ? null : base(sv(img, {})); if (!prev && !b) U('ERROR: failed to solve: ' + img + ': failed to resolve source metadata for docker.io/library/' + img + ': not found');
       st = prev ? { ...JSON.parse(JSON.stringify(prev)), name: as || null, idx: stages.length, from: img } : { name: as || null, idx: stages.length, from: img, b, files: {}, env: {}, wd: '/', user: b.user, layers: 0, hist: [], cmd: null, ep: null, port: null, hc: null, nlines: 0 };
-      stages.push(st); key = 'FROM ' + img; st.label = as || (stages.length > 1 ? 'stage-' + (stages.length - 1) : ''); out.push({ stg: st.idx, label: 'FROM ' + (b ? 'docker.io/library/' + img.replace(/^docker\.io\/(library\/)?/, '') + '@sha256:' + h32(img) + h32(img + '1') : img), secs: 0, from: 1 }); n++; return; }
+      stages.push(st); key = 'FROM ' + img; st.label = as || (stages.length > 1 ? 'stage-' + (stages.length - 1) : ''); out.push({ stg: st.idx, label: 'FROM ' + (b ? hubName(img) + '@sha256:' + h32(img) + h32(img + '1') : img), secs: 0, from: 1 }); n++; return; }
     if (k === 'ARG' && !st) { const [a, d] = v.split('='); if (!(a in args) && d != null) args[a] = d; return; }
     if (!st) U('ERROR: failed to solve: no build stage in current context');
     const lbl = x => x;
@@ -127,8 +128,8 @@ L.dkxBuild = function (s, dir, tag, o, io) {
   else if (tokens.length && !b.svc) { const t0 = tokens[0]; if (!b.shell && !(t0 in last.files)) { I.needs = '__missing'; I.msg = 'exec ' + t0 + ': no such file or directory'; } }
   const im = mkImg(s, I.name, I); s.dkx.last = { steps: out.map(x => ({ label: x.label, cached: !!x.cached })), ctx: ctx.total };
   const per = {}, seen = {}; out.forEach(x => { per[x.stg] = (per[x.stg] || 0) + 1; }); const N = out.length;
-  const lines2 = out.map(x => { seen[x.stg] = (seen[x.stg] || 0) + 1; const S2 = stages[x.stg]; return ' => ' + (x.cached ? 'CACHED ' : '') + ('[' + (S2.label ? S2.label + ' ' : '') + seen[x.stg] + '/' + per[x.stg] + '] ' + x.label).padEnd(x.cached ? 47 : 54) + (x.cached || x.from ? '0.0' : x.secs.toFixed(1)) + 's'; });
-  return { im, from: stages[0].from, log: ['[+] Building ' + (t0 + 1.4).toFixed(1) + 's (' + (N + 4) + '/' + (N + 4) + ') FINISHED', ' => [internal] load build definition from ' + (o.file || 'Dockerfile').padEnd(29) + '0.0s', ' => [internal] load .dockerignore'.padEnd(58) + '0.0s', ' => [internal] load metadata for docker.io/library/' + stages[0].from.padEnd(7) + '0.6s', ' => [internal] load build context'.padEnd(58) + (ctx.total > 1e8 ? '3.8' : '0.1') + 's', ' => => transferring context: ' + sz(ctx.total).padEnd(29) + (ctx.total > 1e8 ? '3.7' : '0.0') + 's', ...lines2, ' => exporting to image'.padEnd(58) + '0.4s', ' => => naming to docker.io/library/' + im.name] };
+  const lines2 = out.map(x => { seen[x.stg] = (seen[x.stg] || 0) + 1; const S2 = stages[x.stg]; return ' => ' + (x.cached ? 'CACHED ' : '') + ('[' + (S2.label ? S2.label + ' ' : '') + seen[x.stg] + '/' + per[x.stg] + '] ' + x.label).padEnd(x.cached ? 47 : 54) + ' ' + (x.cached || x.from ? '0.0' : x.secs.toFixed(1)) + 's'; });
+  return { im, from: stages[0].from, log: ['[+] Building ' + (t0 + 1.4).toFixed(1) + 's (' + (N + 4) + '/' + (N + 4) + ') FINISHED', ' => [internal] load build definition from ' + (o.file || 'Dockerfile').padEnd(29) + '0.0s', ' => [internal] load .dockerignore'.padEnd(58) + '0.0s', ' => [internal] load metadata for ' + hubName(stages[0].from).padEnd(25) + ' 0.6s', ' => [internal] load build context'.padEnd(58) + (ctx.total > 1e8 ? '3.8' : '0.1') + 's', ' => => transferring context: ' + sz(ctx.total).padEnd(29) + (ctx.total > 1e8 ? '3.7' : '0.0') + 's', ...lines2, ' => exporting to image'.padEnd(58) + '0.4s', ' => => naming to docker.io/library/' + im.name] };
 };
 
 /* ---------- networks ---------- */
@@ -150,7 +151,7 @@ const boot = (s, c, io) => {
     const t0 = c.cmdOv[0];
     if (I.base && I.base.shell === false && !(t0 in (I.files || {}))) return fail('docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: exec: "' + t0 + '": executable file not found in $PATH: unknown.', 127);
     if (/^(sleep|tail)$/.test(t0) || /^nginx/.test(t0)) { c.st = 'Up'; c.cmdline = c.cmdOv.join(' '); }
-    else { const w = cshell(s, c), r = w.run(c.cmdOv.map(q => "'" + q.replace(/'/g, "'\\''") + "'").join(' ')); sync(s, c, w); c.logs = (r.out + r.err).replace(/\n$/, ''); c.st = 'Exited (' + r.code + ')'; c.ran = r; return; }
+    else { const w = cshell(s, c), r = w.run(c.cmdOv.map(q => "'" + q.replace(/'/g, "'\\''") + "'").join(' ')); sync(s, c, w); r.out = r.out.replace(/^\(In a real terminal.*\n/m, ''); c.logs = (r.out + r.err).replace(/\n$/, ''); c.st = 'Exited (' + r.code + ')'; c.ran = r; return; }
   } else if (I.dep) {
     const host = c.env[I.dep] || 'localhost', r = resolve(s, c, host);
     if (!r) return fail('Error: getaddrinfo ENOTFOUND ' + host + '\n    at GetAddrInfoReqWrap.onlookup [as oncomplete] (node:dns:107:26)');
@@ -160,6 +161,7 @@ const boot = (s, c, io) => {
   } else { try { K.start(s, c); } catch (e) { c.st = 'Created'; throw e; } }
   if (I.svc === 'postgres') for (const v of c.vols) { const [n, d] = v.split(':'); if (!/^[/.]/.test(n) && d === '/var/lib/postgresql/data' && !s.dkx.vf[n]) s.dkx.vf[n] = { PG_VERSION: '17\n', 'base/1/1259': 'pg_class\n', 'base/16384/16385': 'orders\n', 'pg_wal/000000010000000000000001': 'wal\n' }; }
   if (I.svc === 'postgres' && c.st === 'Up') { c.ready = !!c.ready; c.logs = 'PostgreSQL init process complete; ready for start up.\n' + (c.ready ? 'LOG:  database system is ready to accept connections' : 'LOG:  database system is starting up'); }
+  if (/^Exited \([1-9]/.test(c.st) && /always|unless-stopped/.test(c.restart || '')) { c.st = c.st.replace('Exited', 'Restarting'); c.rc = c.rc || 214; }
   if (c.st !== 'Up') return;
   c.cmdline = c.cmdline || (I.svc === 'nginx' ? 'nginx: master process nginx -g daemon off;' : I.svc === 'postgres' ? 'postgres' : I.cmd || iname(I.name)[0].split('/').pop());
   const pid = ++s.nextPid; s.procs.push({ pid, user: I.user && I.user !== 'root' || c.user ? String(c.user || I.user) : 'root', cpu: I.leak ? 49.8 : 0.1, mem: 0.4, cmd: c.cmdline, ctr: c.name }); c.pid = pid; c.pids = [...(c.pids || []), pid];
@@ -314,7 +316,7 @@ const dockerX = function (a, io, orig) {
       const plats = pl ? pl.split(',').map(p => p.replace(/^linux\//, '')) : null; if (plats && plats.length > 1 && !pu) U('ERROR: docker exporter does not currently support exporting manifest lists');
       if (!t) io.e('(practice: no -t given, so the image has no name; add -t name:tag)\n');
       const r = L.dkxBuild(s, s.abs(ctx), t || '<none>:<none>', { file: f, args, arch: plats ? plats[0] : 'amd64' }, io);
-      if (plats && plats.length > 1) r.log.splice(4, 0, ...plats.map(p => (' => [linux/' + p + ' internal] load metadata for docker.io/library/' + r.from).padEnd(58) + '0.9s'));
+      if (plats && plats.length > 1) r.log.splice(4, 0, ...plats.map(p => (' => [linux/' + p + ' internal] load metadata for ' + hubName(r.from)).padEnd(58) + ' 0.9s'));
       r.log.forEach(l => io.ln(l));
       if (pu) { if (!t) U('ERROR: tag is needed when pushing to registry'); delete V.images[r.im.name]; const tmp = { ...r.im, arch: 'amd64' }; V.images[r.im.name] = tmp; io.ln(' => pushing layers'.padEnd(58) + '2.1s\n => pushing manifest for ' + r.im.name + (plats && plats.length > 1 ? '@sha256:' + hex(64) : '')); push(s, r.im.name, { ln() { }, e() { } }, plats || ['amd64']); if (bx && !ld) delete V.images[r.im.name]; }
       return;

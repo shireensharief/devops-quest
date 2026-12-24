@@ -248,7 +248,7 @@ class Shell {
       io.e('bash: ' + name + ': command not found\n'); this.code = 127; return;
     }
     try { const r = C[name].call(this, a.slice(1), io); this.code = typeof r === 'number' ? r : 0; }
-    catch (x) { if (x instanceof TypeError || (typeof x === 'string' && /\bundefined\b/.test(x))) { if (Shell.debug) Shell.debug(a.join(' '), x); io.e(name + ': something is missing or in the wrong place. See: man ' + name + '\n'); this.code = 1; } else if (typeof x === 'string') { io.e(name + ': ' + x + '\n'); this.code = 1; } else if (x instanceof RangeError) { io.e(name + ': too much output\n'); this.code = 1; } else throw x; }
+    catch (x) { if (x instanceof TypeError || (typeof x === 'string' && /\bundefined\b/.test(x))) { if (Shell.debug) Shell.debug(a.join(' '), x); io.e(name + ': something is missing or in the wrong place. See: man ' + name + '\n'); this.code = 1; } else if (typeof x === 'string') { io.e((name === 'git' && /^(error|fatal|hint):/.test(x) ? '' : name + ': ') + x + '\n'); this.code = 1; } else if (x instanceof RangeError) { io.e(name + ': too much output\n'); this.code = 1; } else throw x; }
   }
   script_(p, args, io) {
     const src = this.read(p), sv = { args: this.args, script: this.script, vars: this.vars, cwd: this.cwd, errexit: this.errexit, nounset: this.nounset, pipefail: this.pipefail, onexit: this.onexit, fns: this.fns };

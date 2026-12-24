@@ -170,7 +170,7 @@ const H = {
       if (tip) {
         const old = r.rem.br[b], Old = old ? anc(r, old) : new Set(); let up = 0, mb = 0;
         for (const i of anc(r, tip)) { if (Old.has(i)) continue; const k = r.obj[i], pats = lfsPats(k.t['.gitattributes']); for (const [f, x] of Object.entries(k.t)) { const m = /^\[binary (\d+) MB\]/.exec(x); if (!m) continue; if (pats.some(re => re.test(f))) { up++; mb += +m[1]; continue; } if (+m[1] > 100) { io.e('remote: error: File ' + f + ' is ' + m[1] + ".00 MB; this exceeds GitHub's file size limit of 100.00 MB\nremote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.\nTo " + (r.url || 'origin') + '\n ! [remote rejected] ' + b + ' -> ' + b + ' (pre-receive hook declined)\nerror: failed to push some refs\n'); return 1; } } }
-        if (o.f.has('force-with-lease') && r.known && b in r.known && r.rem.br[b] !== r.known[b]) { io.e('To ' + (r.url || 'origin') + '\n ! [rejected]        ' + b + ' -> ' + b + ' (stale info)\nerror: failed to push some refs. Somebody pushed after your last fetch: run git fetch and look first.\n'); return 1; }
+        if (o.f.has('force-with-lease') && r.known && r.rem && r.rem.br[b] && r.rem.br[b] !== r.known[b]) { io.e('To ' + (r.url || 'origin') + '\n ! [rejected]        ' + b + ' -> ' + b + ' (stale info)\nerror: failed to push some refs. Somebody pushed after your last fetch: run git fetch and look first.\n'); return 1; }
         if (up) io.e('Uploading LFS objects: 100% (' + up + '/' + up + '), ' + mb + ' MB, done.\n');
       }
     }
@@ -185,11 +185,12 @@ const H = {
       if (anc(r, t).has(me0)) { go(this, r, t, 'pull --rebase: fast-forward'); return io.ln('Updating ' + me0 + '..' + t + '\nFast-forward'); }
       go(this, r, replay(r, t, mine(r, me0, t)), 'pull --rebase (finish): refs/heads/' + r.head + ' onto ' + t); return io.ln('Successfully rebased and updated refs/heads/' + r.head + '.');
     }
+    const t1 = r.rem && r.rem.br[r.head], h1 = head(r); if (t1 && !cfg(this, 'pull.rebase') && !z.some(x => /^--(no-rebase|ff|no-ff|squash)/.test(x)) && !anc(r, h1).has(t1) && !anc(r, t1).has(h1)) U('hint: You have divergent branches and need to specify how to reconcile them.\nhint:   git pull --no-rebase  # merge\nhint:   git pull --rebase     # rebase\nhint:   git pull --ff-only    # fast-forward only\nfatal: Need to specify how to reconcile divergent branches.');
     const c = O('pull', ...z.filter(x => x !== '--no-rebase' && x !== '--ff')); if (r.rem && r.known) r.known[r.head] = r.rem.br[r.head]; return c;
   },
   remote(r, z, io, O) {
-    if (z[0] === 'add' && r.gone && !r.rem) { r.rem = r.gone.rem; r.url = z[2]; r.known = { ...r.rem.br }; delete r.gone; return; }
-    if (z[0] === 'remove' || z[0] === 'rm') { if (!r.rem) U("error: No such remote: '" + (z[1] || '') + "'"); r.gone = { rem: r.rem }; r.rem = null; r.url = null; return; }
+    if (z[0] === 'add' && r.gone && !r.rem) { r.rem = r.gone.rem; r.url = z[2]; r.known = {}; delete r.gone; return; }
+    if (z[0] === 'remove' || z[0] === 'rm') { if (!r.rem) U("error: No such remote: '" + (z[1] || '') + "'"); r.gone = { rem: r.rem }; r.known = {}; r.rem = null; r.url = null; return; }
     if (z[0] === 'add' && r.rem && r.url) U('error: remote origin already exists.');
     return O('remote', ...z);
   },
@@ -249,7 +250,7 @@ const H = {
     for (const b of Object.keys(r.br)) { if (map[r.br[b]]) r.br[b] = map[r.br[b]]; else if (r.br[b] in map) delete r.br[b]; } for (const g of Object.keys(r.tags || {})) if (map[r.tags[g]]) r.tags[g] = map[r.tags[g]]; if (r.det) r.det = map[r.det] || r.det;
     const old = cut(r.idx); r.idx = { ...T(r, head(r)) }; put(this, r, r.idx, old); r.log.length = 0;
     io.ln('Parsed ' + all.length + ' commits\nNew history written in 0.04 seconds; now repacking/cleaning...\nRepacking your repo and cleaning out old unneeded objects\nCompletely finished after 0.12 seconds.');
-    if (r.rem) { r.gone = { rem: r.rem }; r.rem = null; r.url = null; io.ln("NOTICE: removing 'origin' remote, so that you do not push the old history by mistake.\n        Add it back with git remote add when you are sure."); }
+    if (r.rem) { r.gone = { rem: r.rem }; r.known = {}; r.rem = null; r.url = null; io.ln("NOTICE: removing 'origin' remote, so that you do not push the old history by mistake.\n        Add it back with git remote add when you are sure."); }
   },
   lfs(r, z, io) {
     const [c, ...q] = z, A = r.dir + '/.gitattributes', cur = () => (this.node(A) || {}).x || '';
