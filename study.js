@@ -13,7 +13,7 @@ const rowsFor = sol => { const got = []; const add = r => { if (r && !got.includ
   // a more exact row wins: `echo TEXT > FILE` instead of `echo TEXT`, and no general sudo row if sudo is already shown
   return got.filter(r => !(typeof r[0] === 'string' && whole.some(w => w[1].split(' ')[0] === r[0].split(' ')[0]) && r[0].split(' ').length < 3) && !(r[1] === 'sudo COMMAND' && got.some(x => x !== r && x[1].includes('sudo ')))); };
 // the commands of a line without their options, for "Use `aws ec2 create-vpc`."
-const names = sol => { const got = []; for (const p of parts(sol)) { const w = bare(p).split(/\s+/), n = w[0] === 'aws' ? w.slice(0, 3).join(' ') : w[0] === 'kubectl' ? w.slice(0, 3).join(' ') : /^(design|docker)$/.test(w[0]) ? w.slice(0, 2).join(' ') : w[0]; if (!got.includes(n)) got.push(n); } return got; };
+const names = sol => { const got = []; for (const p of parts(sol)) { const w = bare(p).split(/\s+/), n = w[0] === 'aws' ? w.slice(0, 3).join(' ') : /^(kubectl|promtool)$/.test(w[0]) || (w[0] === 'amtool' && !/^check/.test(w[1])) ? w.slice(0, w[2] === 'routes' ? 4 : 3).join(' ') : /^(design|docker|amtool|logcli)$/.test(w[0]) ? w.slice(0, 2).join(' ') : w[0]; if (!got.includes(n)) got.push(n); } return got; };
 const named = (text, sol) => { const N = names(sol).filter(n => !text.includes('`' + n)); return N.length ? `${text} Use \`${N.join('\`, then \`')}\`.` : text; };
 for (const L of LQ.LEVELS) {
   if (!S.subjects.includes(LQ.SUBJECTS[L.subj].id)) continue;

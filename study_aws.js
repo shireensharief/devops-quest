@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const S = root.LQ.STUDY;
-S.subjects.push('aws'); S.named = ['aws'];
+S.subjects.push('aws'); (S.named = S.named || []).push('aws');
 // answers that need an id the game makes up each time
 S.answer = {"az3":{"6":"aws ec2 terminate-instances --instance-ids ID   (the ID is in: aws ec2 describe-instances)"},"ad8":{"6":"aws s3api delete-object --bucket iceberg-invoices --key jan.csv --version-id ID   (the ID is in the DeleteMarker line of task 5)"},"ad5":{"2":"aws ec2 terminate-instances --instance-ids ID   (the ID is in: aws ec2 describe-instances)"}};
 S.rows.push(

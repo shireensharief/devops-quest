@@ -22,7 +22,9 @@ const S = [
     z(X, 'Running a Cluster', 'Autoscaling, maintenance, access and Helm.', 'kd6 kd7 kd8 kd10'), z(X, 'Kubernetes Troubleshooting', 'Everything is green, and still 502.', 'kd11')] },
   { id: 'cicd', name: 'CI/CD', about: 'Test and release automatically.', zones: [z(B, 'First Pipeline', 'Tests that run by themselves.', 'ci1'), z(I, 'Test and Deploy', 'From a push to a release.', 'ci2 badrel')] },
   { id: 'iac', name: 'Terraform and Ansible', about: 'Describe servers in files.', topic: 'IaC', zones: [z(B, 'Terraform Basics', 'Write, plan, apply.', 'tf1'), z(I, 'Drift and Ansible', 'When reality differs, and setting up many servers.', 'tf2 ans1')] },
-  { id: 'mon', name: 'Monitoring', about: 'See problems before your users do.', zones: [z(B, 'Prometheus', 'Metrics and questions.', 'prom1'), z(I, 'Alerts', 'Rules that wake the right person.', 'prom2')] },
+  { id: 'mon', name: 'Monitoring', about: 'See problems before your users do.', zones: [
+    z(B, 'Prometheus', 'Metrics and questions.', 'prom1 mn1'), z(I, 'Alerts', 'Rules, percentiles and the right person.', 'prom2 mn2 mn5'), z(I, 'Logs', 'One place for the logs of all services.', 'mn7'),
+    z(X, 'SLOs', 'Error budgets, and alerts that matter.', 'mn3 mn4'), z(X, 'Running Prometheus', 'Too many series, and problems you can see coming.', 'mn6 mn11'), z(X, 'Incidents', 'On call: stop the damage, find the cause, learn from it.', 'mn8 mn9 mn10')] },
   { id: 'final', name: 'Final Project', about: 'Everything together, from a file to a live app.', zones: [z(X, 'Deploy an App', 'Git, Docker and Kubernetes in one mission.', 'exam')] }
 ];
 const T = { aws: 'AWS', k8s: 'Kubernetes', git: 'Git', docker: 'Docker', cicd: 'CI/CD', iac: 'IaC', mon: 'Monitoring' }, tag = {}, used = new Set(), Z = [], V = [];
