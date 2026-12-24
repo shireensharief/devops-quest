@@ -255,7 +255,7 @@ zone('Networking and SSH', 'IP addresses, DNS, ports and remote login.', [
       ['Copy `release.txt` to `/tmp` on `web01`.', 'scp release.txt you@web01:/tmp/', 'scp release.txt you@web01:/tmp/', s => !!s.remotes.web01.root.c.tmp.c['release.txt'], 'The colon separates the machine from the path.'],
       ['Log in to `web01`.', 'ssh you@web01', 'ssh you@web01', s => s.host === 'web01', 'Read the prompt. You are on another machine now. People have rebooted the wrong server by not looking.'],
       ['Come back.', 'exit', 'exit', s => s.host === 'iceberg', 'Home again.']],
-    qa: ['How does SSH key login work?', 'The server holds your public key in authorized_keys. It sends a challenge that only the private key can sign. The private key never leaves your machine.'] }
+    qa: ['How does SSH key login work?', 'The server holds your public key in authorized_keys. Your machine signs data of this session with the private key, and the server checks the signature with the public key. The private key never leaves your machine.'] }
 ]);
 
 zone('Bash Scripting', 'Variables, conditions, loops and cron jobs.', [

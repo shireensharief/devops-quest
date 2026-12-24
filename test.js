@@ -1,5 +1,5 @@
 // Plays every mission with its own answer. Run: node test.js
-require('./shell.js'); require('./advshell.js'); require('./advshell2.js'); require('./advshell3.js'); require('./advshell4.js'); require('./advshell5.js'); require('./gitshell.js'); require('./gitshell2.js'); require('./sreshell.js'); require('./advshell6.js'); require('./levels.js'); require('./levels2.js'); require('./levels2b.js'); require('./levels_arch.js'); require('./levels4.js'); require('./levels5.js'); require('./levels6.js'); require('./levels_git.js'); require('./levels_git2.js'); require('./levels_sre.js'); require('./projects.js'); require('./levels7.js'); require('./levels3.js'); require('./subjects.js'); require('./sync.js');
+require('./shell.js'); require('./advshell.js'); require('./advshell2.js'); require('./advshell3.js'); require('./advshell4.js'); require('./advshell5.js'); require('./gitshell.js'); require('./gitshell2.js'); require('./sreshell.js'); require('./advshell6.js'); require('./levels.js'); require('./levels2.js'); require('./levels2b.js'); require('./levels_arch.js'); require('./levels4.js'); require('./levels5.js'); require('./levels6.js'); require('./levels_git.js'); require('./levels_git2.js'); require('./levels_sre.js'); require('./projects.js'); require('./levels7.js'); require('./levels3.js'); require('./subjects.js'); require('./study_linux.js'); require('./deep_linux.js'); require('./study.js'); require('./sync.js');
 const { Vim, Shell, LEVELS, QUESTIONS, RUSH } = globalThis.LQ; let bad = 0, n = 0;
 const ids = new Set();
 // text goes into nano, { keys } are pressed in vim
@@ -45,6 +45,25 @@ console.log(`${LEVELS.length} missions, ${n} checks, ${QUESTIONS.length} intervi
   const ok = m.stars.a === 3 && m.stars.b === 3 && m.stars.c === 2 && m.known.q1 && m.known.q2 && m.best === 9 && m.open === true && m.last === 'b';
   if (!ok) { console.log('mergeSaves lost progress', JSON.stringify(m)); bad++; } else console.log('mergeSaves ok'); }
 { const m = globalThis.LQ.mergeSaves({ proj: { 'git:1': 1 } }, { proj: { 'aws:0': 1 } }); if (!m.proj['git:1'] || !m.proj['aws:0']) { console.log('mergeSaves lost project ticks'); bad++; } }
+{ // a reset clears one subject or all, and an older copy cannot bring it back
+  const Q = globalThis.LQ, card = t => Q.QUESTIONS.find(q => t(q[0]))[2], kl = card(t => t === 'Storage'), ka = card(t => t === 'AWS');
+  const old = { stars: { procs: 3, az1: 2 }, known: { [kl]: 1, [ka]: 1 }, proj: { 'linux:0': 1, 'aws:0': 1 }, best: 9, open: true, last: 'procs' };
+  const one = Q.resetSave(old, 'linux', 100), all = Q.resetSave(old, 'all', 100), bad1 = m => m.stars.procs || m.known[kl] || m.proj['linux:0'] || m.stars.az1 !== 2 || !m.known[ka] || !m.proj['aws:0'] || m.best !== 9 || m.last === 'procs';
+  const bad2 = m => Object.keys(m.stars).length || Object.keys(m.known).length || Object.keys(m.proj).length || m.best || m.open || m.last;
+  const again = { ...one, stars: { ...one.stars, procs: 1 } }, x = Q.mergeSaves(again, old), y = Q.mergeSaves(old, again), z = Q.mergeSaves(again, one);
+  if (bad1(one) || bad1(Q.mergeSaves(one, old)) || bad1(Q.mergeSaves(old, one)) || bad2(all) || bad2(Q.mergeSaves(all, old)) || bad2(Q.mergeSaves(old, all)) || x.stars.procs !== 1 || y.stars.procs !== 1 || z.stars.procs !== 1 || old.stars.procs !== 3) { console.log('reset is wrong'); bad++; } else console.log('reset ok'); }
 for (const S of globalThis.LQ.SUBJECTS) { const P = (globalThis.LQ.PROJECTS || {})[S.id]; if (!P) { console.log('no hands-on project for', S.id); bad++; continue; } for (const k of ['title', 'time', 'cost', 'needs', 'talk', 'clean']) if (!P[k]) { console.log('project', S.id, 'has no', k); bad++; } if (!P.steps.length || !P.done.length) { console.log('project', S.id, 'is empty'); bad++; } if (/[\u2013\u2014]/.test(JSON.stringify(P))) { console.log('project', S.id, 'has a long dash'); bad++; } }
+// study material: every task has a command in the list, an answer, and no example that is the answer
+{ const S = globalThis.LQ.STUDY, one = x => x.replace(/\s+/g, ' ').trim(), say = (...a) => { bad++; console.log(...a); }; let tasks = 0, asks = 0;
+  for (const k of ['intro', 'task', 'ask', 'extra']) for (const id of Object.keys(S[k])) { const L = LEVELS.find(l => l.id === id); if (!L || !L.help) { say('study', k, 'for unknown mission', id); continue; } if (k !== 'intro' && k !== 'extra') for (const n of Object.keys(S[k][id])) if (!L.steps[n - 1]) say('study', k, id, 'has no task', n); }
+  for (const L of LEVELS.filter(l => l.help)) { const sols = L.steps.map(s => one(s[2]));
+    for (const r of L.learn) if (r[2] && sols.includes(one(r[2]))) say('example is the answer', L.id, r[2]);
+    L.help.forEach((h, i) => { tasks++; if (!h.rows.length) say('command not explained', L.id, i + 1); if (!h.answer) say('no answer', L.id, i + 1); if (h.ask) { asks++; if (!h.ask[1][h.ask[2]]) say('question without right answer', L.id, i + 1); } }); }
+  for (const L of LEVELS.filter(l => l.help)) if (!L.deep) say('no interview depth', L.id);
+  for (const [id, X] of Object.entries(S.deep)) { const L = LEVELS.find(l => l.id === id); if (!L || L.deep !== X) say('interview depth not joined', id); if (X.how.length < 2 || !X.wrong.length || X.ask.length < 3 || [...X.how, ...X.wrong, ...X.ask, ...(X.out ? X.out.rows : [])].some(r => r.length !== 2 || !r[0] || !r[1])) say('interview depth incomplete', id); }
+  console.log(`study: ${tasks} tasks explained, ${asks} click questions`); }
+{ const fs = require('fs'), M = fs.existsSync(__dirname + '/pdf/manifest.json') ? JSON.parse(fs.readFileSync(__dirname + '/pdf/manifest.json')) : {}, F = require('./tools/pdf-page.js').files(globalThis.LQ), late = F.filter(f => M[f.path] !== f.hash || !fs.existsSync(__dirname + '/pdf/' + f.path));
+  if (late.length) { bad++; console.log(late.length, 'PDFs are out of date. Run: python3 tools/make-pdf.py'); } else console.log(`pdf: ${F.length} files up to date`); }
+if (require('./tools/stamp.js').stamped() !== require('fs').readFileSync(__dirname + '/index.html', 'utf8')) { bad++; console.log('index.html has old version stamps. Run: node tools/stamp.js'); } else console.log('stamps ok');
 process.exit(bad ? 1 : 0);
 

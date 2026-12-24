@@ -63,7 +63,7 @@ function form(note) {
 
 /* ---------- top bar ---------- */
 let timer = null, ref = null;
-const upload = save => ref && setDoc(ref, { save, updatedAt: serverTimestamp() }).catch(err => console.warn('Could not save online', err));
+const upload = save => ref && setDoc(ref, { save: JSON.parse(JSON.stringify(save)), updatedAt: serverTimestamp() }).catch(err => console.warn('Could not save online', err));
 
 /* Signed out: only the sign-in screen is shown; the game stays hidden. */
 function signedOut() {

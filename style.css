@@ -132,3 +132,16 @@ dialog{border:0;border-radius:16px;padding:0;background:var(--deep);color:#fff;w
 .page.proj .note{color:var(--soft);font-size:15px;margin-top:10px}
 .page.proj .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
 @media (max-width:640px){.pfacts div{grid-template-columns:1fr;gap:2px}}
+
+/* study page, commands list, click questions */
+.mission.study{max-height:none;flex:1 1 auto}.mission.study+.view{display:none}
+.cmdlist{display:grid;gap:10px;margin-top:14px}.cmdrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.cmdrow>code{display:inline-block;white-space:pre-wrap;font-size:15.5px}.cmdrow p{margin:6px 0 0;font-size:16px}.cmdrow .ex{color:var(--soft);font-size:14.5px;margin-top:8px}.cmdrow .exc{background:none;padding:0;margin-top:2px;color:var(--soft)}
+.vtabs{display:flex;gap:8px;padding-top:18px}.vtabs+h2{padding-top:14px}.vtabs .chip{font-size:15px;padding:5px 13px;min-height:38px}
+.hint .block{display:block;white-space:pre-wrap;margin-top:4px;padding:8px 10px}.helps{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:4px}
+.ask{margin-top:10px;padding:12px 14px;background:var(--ice);border-radius:10px}.ask p{margin:0}.ask .row{margin-top:10px}.ask .btn.line{background:var(--snow);min-height:40px;padding:6px 18px}.ask .btn[disabled]{opacity:.45}.ask .no{color:var(--bad);margin-top:10px;font-size:16px}
+/* interview depth */
+.deep h3{font-size:19px;font-weight:600;margin:28px 0 8px}.deep>p{margin:0 0 10px}.cmdrow>b{font-weight:600}.deep pre{margin:0;padding:14px 16px;border-radius:12px;background:var(--deep);color:#D5E4EA;font:500 14px/1.6 var(--mono);overflow-x:auto}
+.deep dl{margin:14px 0 0}.deep dl div{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.deep dt{font:500 15px var(--mono)}.deep dd{margin:0;font-size:16px}
+.deep details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.deep summary{font-weight:500;cursor:pointer}.deep details p{margin:10px 0 0;font-size:16px}
+.pdfs{padding-bottom:8px}.mapfoot.pdfs a{color:#fff}a.link{display:inline-block}
+#sure{color:#fff;padding-top:0;align-items:center;gap:14px}#sure:empty{display:none}#sure span{max-width:60ch}
