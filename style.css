@@ -141,7 +141,7 @@ dialog{border:0;border-radius:16px;padding:0;background:var(--deep);color:#fff;w
 .ask{margin-top:10px;padding:12px 14px;background:var(--ice);border-radius:10px}.ask p{margin:0}.ask .row{margin-top:10px}.ask .btn.line{background:var(--snow);min-height:40px;padding:6px 18px}.ask .btn[disabled]{opacity:.45}.ask .no{color:var(--bad);margin-top:10px;font-size:16px}
 /* interview depth */
 .deep h3{font-size:19px;font-weight:600;margin:28px 0 8px}.deep>p{margin:0 0 10px}.cmdrow>b{font-weight:600}.deep pre{margin:0;padding:14px 16px;border-radius:12px;background:var(--deep);color:#D5E4EA;font:500 14px/1.6 var(--mono);overflow-x:auto}
-.deep dl{margin:14px 0 0}.deep dl div{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.deep dt{font:500 15px var(--mono)}.deep dd{margin:0;font-size:16px}
+.deep dl{margin:14px 0 0;display:grid;grid-template-columns:fit-content(45%) 1fr;column-gap:16px}.deep dl div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:10px 0;border-bottom:1px solid var(--line)}.deep dt{font:500 15px var(--mono);min-width:90px;overflow-wrap:anywhere}.deep dd{margin:0;font-size:16px}
 .deep details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.deep summary{font-weight:500;cursor:pointer}.deep details p{margin:10px 0 0;font-size:16px}
 .pdfs{padding-bottom:8px}.mapfoot.pdfs a{color:#fff}a.link{display:inline-block}
 #sure{color:#fff;padding-top:0;align-items:center;gap:14px}#sure:empty{display:none}#sure span{max-width:60ch}

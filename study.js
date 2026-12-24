@@ -12,13 +12,16 @@ const rowsFor = sol => { const got = []; const add = r => { if (r && !got.includ
   whole.forEach(add);
   // a more exact row wins: `echo TEXT > FILE` instead of `echo TEXT`, and no general sudo row if sudo is already shown
   return got.filter(r => !(typeof r[0] === 'string' && whole.some(w => w[1].split(' ')[0] === r[0].split(' ')[0]) && r[0].split(' ').length < 3) && !(r[1] === 'sudo COMMAND' && got.some(x => x !== r && x[1].includes('sudo ')))); };
+// the commands of a line without their options, for "Use `aws ec2 create-vpc`."
+const names = sol => { const got = []; for (const p of parts(sol)) { const w = bare(p).split(/\s+/), n = w[0] === 'aws' ? w.slice(0, 3).join(' ') : w[0] === 'kubectl' ? w.slice(0, 3).join(' ') : /^(design|docker)$/.test(w[0]) ? w.slice(0, 2).join(' ') : w[0]; if (!got.includes(n)) got.push(n); } return got; };
+const named = (text, sol) => { const N = names(sol).filter(n => !text.includes('`' + n)); return N.length ? `${text} Use \`${N.join('\`, then \`')}\`.` : text; };
 for (const L of LQ.LEVELS) {
   if (!S.subjects.includes(LQ.SUBJECTS[L.subj].id)) continue;
   const T = S.task[L.id] || {}, A = S.ask[L.id] || {}, I = S.intro[L.id], X = (S.extra[L.id] || []), all = [];
-  L.steps = L.steps.map((s, i) => { s = s.slice(); if (T[i + 1]) s[0] = T[i + 1]; return s; });
+  L.steps = L.steps.map((s, i) => { s = s.slice(); if (T[i + 1]) s[0] = T[i + 1]; if ((S.named || []).includes(LQ.SUBJECTS[L.subj].id)) s[0] = named(s[0], s[2]); return s; });
   if (I) L.intro = L.intro.map(([t, b]) => [t, I.reduce((x, [from, to]) => x.split(from).join(to), b)]);
   L.help = L.steps.map((s, i) => { const R = rowsFor(s[2].replace(/^cd ~; /, '')); R.forEach(r => { if (!all.includes(r)) all.push(r); });
-    return { rows: R, answer: s[5] != null ? s[1] : s[2].replace(/^cd ~; /, ''), ask: A[i + 1] }; });
+    return { rows: R, answer: ((S.answer || {})[L.id] || {})[i + 1] || (s[5] != null || s[2].includes('$(aws ') ? s[1] : s[2].replace(/^cd ~; /, '')), ask: A[i + 1] }; });
   L.deep = (S.deep || {})[L.id];
   L.learn = all.map(r => r.slice(1)).concat(X);
 }

@@ -204,7 +204,7 @@ const inst = (s, n) => s.cloud.ec2.find(i => i.name === n && i.state === 'runnin
 zone(P3, 'Cloud', 'Cloud and IaC', 'AWS, Terraform and Ansible.', [
   { id: 'aws1', name: 'AWS S3', view: 'cloud', setup: s => { kit(s, 'awscli'); home(s, { 'backup.tar.gz': me('packed data\n'), site: own(D({ 'index.html': me('<h1>Shop</h1>\n'), 'about.html': me('<h1>About</h1>\n') })) }); }, intro: [
     ['What the cloud is', 'You rent computers and storage by the hour instead of buying them. Amazon calls its cloud AWS. Microsoft has Azure and Google has Google Cloud. The ideas are the same.'],
-    ['S3', 'S3 stores files of any size. Files live in buckets, and a bucket name has to be unique in the whole world. Addresses look like `s3://bucket/file`.'],
+    ['S3', 'S3 stores files of any size. Files live in buckets, and a bucket name normally has to be unique in the whole world. Addresses look like `s3://bucket/file`.'],
     ['IAM', 'IAM decides who may do what. Give each person and program only what they need. This is called least privilege, and interviewers love to hear it.']],
     steps: [
       ['Check which account you are using.', 'aws sts get-caller-identity', 'aws sts get-caller-identity', (s, l) => /Account/.test(l.out), 'Always check this first. People have deleted the wrong account.'],
